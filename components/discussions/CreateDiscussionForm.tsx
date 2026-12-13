@@ -17,12 +17,12 @@ import type {
   GameDiscussionListItem,
 } from "../../types/discussion";
 import { createDiscussion } from "../../api/DiscussionApi";
-import type { KeyedMutator } from "swr";
+import type { SWRInfiniteKeyedMutator } from "swr/infinite";
 
 interface CreateDiscussionFormProps {
   game: GameDetails;
   onClose: () => void;
-  mutate: KeyedMutator<GameDiscussionListItem[][]>;
+  mutate: SWRInfiniteKeyedMutator<GameDiscussionListItem[][]>;
 }
 
 const reviewSchema = yup.object().shape({

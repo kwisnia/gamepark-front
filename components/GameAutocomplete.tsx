@@ -35,7 +35,6 @@ const GameAutocomplete = () => {
       onSelectOption={(option) => {
         router.push(`/games/${option.item.value}`);
       }}
-      className="z-10"
     >
       <InputGroup>
         <InputLeftElement pointerEvents="none">
@@ -46,7 +45,7 @@ const GameAutocomplete = () => {
           onChange={handleSearchChange}
         />
       </InputGroup>
-      <AutoCompleteList>
+      <AutoCompleteList zIndex={10}>
         {gamesFlat.map((game) => (
           <AutoCompleteItem
             value={game.slug}

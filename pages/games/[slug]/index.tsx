@@ -7,7 +7,7 @@ import GameDetailsTab from "../../../components/game/GameDetailsTabs";
 import type { GameDetails } from "../../../types/game";
 import Image from "next/image";
 import { getRandomImage } from "../../../utils/ImageUtils";
-import styles from "styles/GamePage.module.css";
+import styles from "../../../styles/GamePage.module.css";
 import { useMemo } from "react";
 import Head from "next/head";
 import GameDetailsSkeleton from "../../../components/game/GameDetailsSkeleton";

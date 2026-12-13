@@ -2,7 +2,7 @@ import { Center, Heading, Slide, Text } from "@chakra-ui/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { GameListElement, IGDBImageSize } from "../types/game";
+import { type GameListElement, IGDBImageSize } from "../types/game";
 import { getCoverUrl } from "../utils/ImageUtils";
 
 interface GameListElementProps {
