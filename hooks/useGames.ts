@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { GameListElement, SortDirection } from "../types/game";
 import useSWRInfinite from "swr/infinite";
 
@@ -13,7 +13,9 @@ const useGames = (pageSize: number = 50) => {
       if (previousPageData && !previousPageData.length) return null;
       return `/games?page=${pageIndex + 1}&pageSize=${pageSize}${filters
         .map((id) => `&filters=${id}`)
-        .join("")}&search=${search.toLowerCase()}&sort=${sort}.${order}`;
+        .join("")}&search=${encodeURIComponent(
+        search.toLowerCase()
+      )}&sort=${sort}.${order}`;
     },
     [search, filters, sort, order, pageSize]
   );
@@ -24,6 +26,10 @@ const useGames = (pageSize: number = 50) => {
       revalidateFirstPage: false,
     }
   );
+
+  useEffect(() => {
+    setSize(1);
+  }, [search, filters, sort, order, setSize]);
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);

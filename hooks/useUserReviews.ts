@@ -15,7 +15,9 @@ const useUserReviews = (username?: string, pageSize: number = 20) => {
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<UserReview[]>(getKey);
+    useSWRInfinite<UserReview[]>(getKey, {
+      revalidateFirstPage: false,
+    });
   const reviews = useMemo(() => data?.flat() ?? [], [data]);
 
   const fetchNextPage = useCallback(() => {

@@ -17,7 +17,9 @@ const useDiscussions = (gameSlug: string, pageSize: number = 20) => {
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<GameDiscussionListItem[]>(getKey);
+    useSWRInfinite<GameDiscussionListItem[]>(getKey, {
+      revalidateFirstPage: false,
+    });
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);

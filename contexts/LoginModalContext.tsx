@@ -1,8 +1,12 @@
 import { useDisclosure } from "@chakra-ui/react";
+import dynamic from "next/dynamic";
 import { createContext, useContext, useState } from "react";
 import invariant from "tiny-invariant";
-import LoginModal from "../components/login/LoginModal";
 import useLoggedInUser from "../hooks/useLoggedInUser";
+
+const LoginModal = dynamic(() => import("../components/login/LoginModal"), {
+  ssr: false,
+});
 
 export enum LoginModalTypes {
   Login = "Login",

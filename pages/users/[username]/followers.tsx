@@ -33,10 +33,10 @@ const UserFollowersPage: NextPage = () => {
     useSpinDelay(isLoadingInitialData) || isLoadingMore;
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
 
   const title = user
     ? `${user?.displayName}'s followers - GamePark`
@@ -81,7 +81,7 @@ const UserFollowersPage: NextPage = () => {
           </SimpleGrid>
         ) : null}
         {isEmpty && !isLoadingInitialData ? (
-          <EmptyState message="This user is not following anyone" />
+          <EmptyState message="This user has no followers" />
         ) : null}
         <Box h={1} ref={ref} />
       </UserPageLayout>

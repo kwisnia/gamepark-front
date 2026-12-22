@@ -79,10 +79,16 @@ const DiscussionPage = ({ gameInfo }: { gameInfo: GameListElement }) => {
     useSpinDelay(isLoadingInitialData) || isLoadingMore;
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
+
+  useEffect(() => {
+    if (error) {
+      router.replace("/404");
+    }
+  }, [error, router]);
 
   const handleSubmit = async (
     values: DiscussionPostForm,
@@ -118,7 +124,7 @@ const DiscussionPage = ({ gameInfo }: { gameInfo: GameListElement }) => {
     : "Loading...";
 
   if (error) {
-    router.replace("/404");
+    return null;
   }
 
   return (

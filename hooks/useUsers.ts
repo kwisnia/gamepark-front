@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import useSWRInfinite from "swr/infinite";
 import { BasicUserDetails } from "../types/user";
 
@@ -10,13 +10,21 @@ const useUsers = (pageSize: number = 20) => {
       if (previousPageData && !previousPageData.length) return null;
       return `/users?page=${
         pageIndex + 1
-      }&pageSize=${pageSize}&search=${search.toLowerCase()}`;
+      }&pageSize=${pageSize}&search=${encodeURIComponent(
+        search.toLowerCase()
+      )}`;
     },
     [search, pageSize]
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<BasicUserDetails[]>(getKey);
+    useSWRInfinite<BasicUserDetails[]>(getKey, {
+      revalidateFirstPage: false,
+    });
+
+  useEffect(() => {
+    setSize(1);
+  }, [search, setSize]);
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);

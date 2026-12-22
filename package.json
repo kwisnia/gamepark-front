@@ -30,6 +30,7 @@
     "chakra-react-select": "^4.9.1",
     "formik": "^2.4.9",
     "framer-motion": "^11.18.0",
+    "isomorphic-dompurify": "^4.10.0",
     "luxon": "^3.7.2",
     "next": "^14.2.35",
     "prosemirror-model": "^1.25.13",

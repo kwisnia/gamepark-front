@@ -18,7 +18,9 @@ const useUserDiscussions = (username: string, pageSize: number = 20) => {
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<GameDiscussionListItem[]>(getKey);
+    useSWRInfinite<GameDiscussionListItem[]>(getKey, {
+      revalidateFirstPage: false,
+    });
   const discussions = useMemo(() => data?.flat() ?? [], [data]);
 
   const fetchNextPage = useCallback(() => {

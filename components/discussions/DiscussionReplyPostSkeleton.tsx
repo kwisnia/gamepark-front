@@ -7,9 +7,9 @@ const DiscussionReplyPostSkeleton = () => {
         <SkeletonCircle size="12" />
         <Skeleton height="20px" width="100px" />
       </Flex>
-      <Skeleton height="20px" mt={3} width={`${Math.random() * 100}%`} />
-      <Skeleton height="20px" mt={3} width={`${Math.random() * 100}%`} />
-      <Skeleton height="20px" mt={3} width={`${Math.random() * 100}%`} />
+      <Skeleton height="20px" mt={3} width="85%" />
+      <Skeleton height="20px" mt={3} width="70%" />
+      <Skeleton height="20px" mt={3} width="55%" />
     </Box>
   );
 };

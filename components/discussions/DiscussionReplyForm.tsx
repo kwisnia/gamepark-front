@@ -1,12 +1,14 @@
 import { Box, Button, Text } from "@chakra-ui/react";
 import { Field, Form, Formik } from "formik";
 import type { FormikHelpers } from "formik";
+import dynamic from "next/dynamic";
 import type {
   DiscussionPost,
   DiscussionPostForm,
 } from "../../types/discussion";
-import Editor from "../editor/Editor";
 import * as yup from "yup";
+
+const Editor = dynamic(() => import("../editor/Editor"), { ssr: false });
 
 interface DiscussionReplyProps {
   onSubmit: (

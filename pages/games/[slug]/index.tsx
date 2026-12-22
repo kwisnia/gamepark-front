@@ -30,7 +30,7 @@ const GamePage = ({ game }: Props) => {
       <Head>
         <title>{title}</title>
       </Head>
-      {getRandomImage(game) ? (
+      {randomImageUrl ? (
         <Image
           src={randomImageUrl}
           alt={game.name}

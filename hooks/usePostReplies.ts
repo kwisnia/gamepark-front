@@ -19,7 +19,9 @@ const usePostReplies = (
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<DiscussionPost[]>(getKey);
+    useSWRInfinite<DiscussionPost[]>(getKey, {
+      revalidateFirstPage: false,
+    });
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);

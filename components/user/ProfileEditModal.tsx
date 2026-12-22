@@ -36,7 +36,22 @@ const profileEditSchema = yup.object().shape({
   bio: yup.string().max(500, "Bio must be less than 500 characters"),
 });
 
-const randomColour = Math.floor(Math.random() * 16777215).toString(16);
+const FALLBACK_COLORS = [
+  "#2B6CB0",
+  "#2C7A7B",
+  "#2F855A",
+  "#6B46C1",
+  "#B7791F",
+  "#C53030",
+];
+
+const getBannerFallbackColor = (username: string) => {
+  let hash = 0;
+  for (let i = 0; i < username.length; i++) {
+    hash = (hash * 31 + username.charCodeAt(i)) >>> 0;
+  }
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
+};
 
 const ProfileEditModal = ({
   open,
@@ -115,7 +130,11 @@ const ProfileEditModal = ({
                       fill
                     />
                   ) : (
-                    <Box objectFit="cover" h="full" bg={`#${randomColour}`} />
+                    <Box
+                      objectFit="cover"
+                      h="full"
+                      bg={getBannerFallbackColor(user.username)}
+                    />
                   )}
                   <Input
                     type="file"

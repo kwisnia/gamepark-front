@@ -27,10 +27,10 @@ const DiscussionPostRepliesContainer = ({
   const { ref, inView } = useInView();
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
 
   const shouldRenderSkeleton =
     useSpinDelay(isLoadingInitialData) || isLoadingMore;
@@ -47,7 +47,7 @@ const DiscussionPostRepliesContainer = ({
         />
       ))}
       {shouldRenderSkeleton
-        ? Array(3).map((_, i) => (
+        ? [...Array(3)].map((_, i) => (
             <DiscussionReplyPostSkeleton
               key={`post-${post.id}-reply-skeleton-${i}`}
             />

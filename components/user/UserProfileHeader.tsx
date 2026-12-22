@@ -27,7 +27,22 @@ interface UserProfileHeaderProps {
 
 const SLIDER_STEP = 0.3;
 
-const randomColour = Math.floor(Math.random() * 16777215).toString(16);
+const FALLBACK_COLORS = [
+  "#2B6CB0",
+  "#2C7A7B",
+  "#2F855A",
+  "#6B46C1",
+  "#B7791F",
+  "#C53030",
+];
+
+const getBannerFallbackColor = (username: string) => {
+  let hash = 0;
+  for (let i = 0; i < username.length; i++) {
+    hash = (hash * 31 + username.charCodeAt(i)) >>> 0;
+  }
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
+};
 
 const UserProfileHeader = ({ user, mutate }: UserProfileHeaderProps) => {
   const { user: loggedInUser } = useLoggedInUser();
@@ -59,8 +74,8 @@ const UserProfileHeader = ({ user, mutate }: UserProfileHeaderProps) => {
       await updateUserBannerPosition(state.value);
       setIsPositionShiftEnabled.off();
       mutate({ ...user, bannerPosition: state.value }, false);
-    } catch (e) {
-      console.log(e);
+    } catch {
+      // ignore save errors
     }
   }, [state, setIsPositionShiftEnabled, mutate, user]);
 
@@ -122,7 +137,11 @@ const UserProfileHeader = ({ user, mutate }: UserProfileHeaderProps) => {
             ) : null}
           </Flex>
         ) : (
-          <Box objectFit="cover" h="full" bg={`#${randomColour}`} />
+          <Box
+            objectFit="cover"
+            h="full"
+            bg={getBannerFallbackColor(user.username)}
+          />
         )}
       </Box>
       <Flex justifyContent="space-between">
@@ -150,7 +169,10 @@ const UserProfileHeader = ({ user, mutate }: UserProfileHeaderProps) => {
               Edit profile
             </Button>
           ) : (
-            <FollowButton username={user.username} />
+            <FollowButton
+              username={user.username}
+              initialIsFollowed={user.isFollowed}
+            />
           )}
         </Flex>
       </Flex>
