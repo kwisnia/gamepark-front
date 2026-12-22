@@ -9,20 +9,22 @@ import {
 import { Field, Form, Formik } from "formik";
 import type { FieldProps, FormikHelpers } from "formik";
 import type { GameDetails } from "../../types/game";
+import dynamic from "next/dynamic";
 import FormTextField from "../common/FormTextField";
-import Editor from "../editor/Editor";
 import * as yup from "yup";
+
+const Editor = dynamic(() => import("../editor/Editor"), { ssr: false });
 import type {
   DiscussionForm,
   GameDiscussionListItem,
 } from "../../types/discussion";
 import { createDiscussion } from "../../api/DiscussionApi";
-import type { KeyedMutator } from "swr";
+import type { SWRInfiniteKeyedMutator } from "swr/infinite";
 
 interface CreateDiscussionFormProps {
   game: GameDetails;
   onClose: () => void;
-  mutate: KeyedMutator<GameDiscussionListItem[][]>;
+  mutate: SWRInfiniteKeyedMutator<GameDiscussionListItem[][]>;
 }
 
 const reviewSchema = yup.object().shape({

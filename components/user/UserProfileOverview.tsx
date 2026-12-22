@@ -28,7 +28,12 @@ const UserProfileOverview = ({
             </Text>
           </Link>
         </Flex>
-        {isCurrentUser ? null : <FollowButton username={user.username} />}
+        {isCurrentUser ? null : (
+          <FollowButton
+            username={user.username}
+            initialIsFollowed={user.isFollowed}
+          />
+        )}
       </Flex>
       <Flex gap={3}>
         <Text color="gray.400" fontWeight="semibold">

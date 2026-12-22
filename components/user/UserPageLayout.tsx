@@ -1,6 +1,7 @@
-import { Box, Container, Skeleton, Stack } from "@chakra-ui/react";
+import { Box, Container, Stack } from "@chakra-ui/react";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import useUserDetails from "../../hooks/useUserDetails";
 import UserProfileHeader from "./UserProfileHeader";
@@ -17,8 +18,14 @@ const UserPageLayout = ({ children }: UserLayoutPageProps) => {
 
   const { user, mutate, isLoading } = useUserDetails(username as string);
 
-  if (!user && !isLoading) {
-    router.replace("/404");
+  useEffect(() => {
+    if (username && !user && !isLoading) {
+      router.replace("/404");
+    }
+  }, [username, user, isLoading, router]);
+
+  if (username && !user && !isLoading) {
+    return null;
   }
 
   const tabsData = [

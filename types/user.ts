@@ -18,6 +18,7 @@ export interface UserDetails {
     animatedBanner: boolean;
   };
   userScore: number;
+  isFollowed?: boolean;
 }
 
 export type BasicUserDetails = Omit<UserDetails, "lists">;

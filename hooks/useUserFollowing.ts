@@ -15,7 +15,9 @@ const useUserFollowing = (username: string, pageSize: number = 50) => {
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<BasicUserDetails[]>(getKey);
+    useSWRInfinite<BasicUserDetails[]>(getKey, {
+      revalidateFirstPage: false,
+    });
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);

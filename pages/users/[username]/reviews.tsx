@@ -35,17 +35,23 @@ const UserReviewPage: NextPage = () => {
   const half = Math.ceil(reviews.length / 2);
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
+
+  useEffect(() => {
+    if (error) {
+      router.replace("/404");
+    }
+  }, [error, router]);
 
   const title = user
     ? `${user?.displayName}'s reviews - GamePark`
     : "Loading...";
 
   if (error) {
-    router.replace("/404");
+    return null;
   }
 
   return (

@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
 import type { KeyedMutator } from "swr";
+import type { SWRInfiniteKeyedMutator } from "swr/infinite";
 import { markHelpful, unmarkHelpful } from "../../api/ReviewApi";
 import useLoggedInUser from "../../hooks/useLoggedInUser";
 import type { UserGameInfo } from "../../hooks/useUserGameInfo";
@@ -31,9 +32,9 @@ import { UserActivity } from "../../types/dashboard";
 interface UserReviewProps {
   review: UserReviewType;
   mutate?:
-    | KeyedMutator<UserReviewType[][]>
+    | SWRInfiniteKeyedMutator<UserReviewType[][]>
     | KeyedMutator<UserGameInfo>
-    | KeyedMutator<UserActivity[][]>;
+    | SWRInfiniteKeyedMutator<UserActivity[][]>;
   isUserPage?: boolean;
 }
 

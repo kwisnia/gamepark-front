@@ -40,10 +40,10 @@ const GameReviews = ({ game }: GameReviewsProps) => {
   );
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
 
   return (
     <Box>

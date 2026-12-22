@@ -14,19 +14,33 @@ const useChatHistory = (username: string, pageSize: number = 50) => {
     [username, pageSize]
   );
 
-  const { data, setSize, mutate, error } =
-    useSWRInfinite<ChatMessage[]>(getKey);
+  const { data, size, setSize, mutate, error } = useSWRInfinite<ChatMessage[]>(
+    getKey,
+    {
+      revalidateFirstPage: false,
+    }
+  );
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);
   }, [setSize]);
-  const isLoading = !data && !error;
+
+  const isLoadingInitialData = Boolean(username) && !data && !error;
+  const isEmpty = data?.[0]?.length === 0;
+  const isReachingEnd =
+    isEmpty || (data && data[data.length - 1]?.length < pageSize);
+  const isLoadingMore =
+    size > 0 && data && typeof data[size - 1] === "undefined" && !isReachingEnd;
 
   return {
     messages: data,
     fetchNextPage,
     mutate,
-    isLoading,
+    isLoading: isLoadingInitialData,
+    isLoadingInitialData,
+    isLoadingMore,
+    isEmpty,
+    isReachingEnd,
   };
 };
 

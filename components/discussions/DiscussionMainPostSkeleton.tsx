@@ -25,7 +25,7 @@ const DicussionMainPostSkeleton = () => {
             key={`discussion-content-skeleton-${i}`}
             height="20px"
             mt={3}
-            width={`${Math.random() * 100}%`}
+            width={`${65 + ((i * 13) % 30)}%`}
           />
         ))}
       </Box>

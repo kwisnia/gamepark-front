@@ -1,14 +1,13 @@
 import invariant from "tiny-invariant";
 import { axiosClient } from "../constants";
+import { notifyAuthChange } from "../hooks/useLoggedInUser";
 import { UserDetails, UserProfileEditForm } from "../types/user";
 
 export const login = async (username: string, password: string) => {
   const response = await axiosClient.post("/login", { username, password });
-  axiosClient.defaults.headers.common[
-    "Authorization"
-  ] = `Bearer ${response.headers.authorization}`;
   invariant(response.headers.authorization, "No authorization header");
   localStorage.setItem("gaming-token", response.headers.authorization);
+  notifyAuthChange();
 };
 
 export const register = async (
@@ -22,10 +21,8 @@ export const register = async (
     displayName,
   });
   invariant(response.headers.authorization, "No authorization header");
-  axiosClient.defaults.headers.common[
-    "Authorization"
-  ] = `Bearer ${response.headers.authorization}`;
   localStorage.setItem("gaming-token", response.headers.authorization);
+  notifyAuthChange();
 };
 
 export const getUserDetails = async (

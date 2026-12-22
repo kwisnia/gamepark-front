@@ -1,5 +1,5 @@
 import { Flex, Stack, Text } from "@chakra-ui/react";
-import { KeyedMutator } from "swr";
+import type { SWRInfiniteKeyedMutator } from "swr/infinite";
 import type {
   ReviewActivity as ReviewActivityType,
   UserActivity,
@@ -10,7 +10,7 @@ import UserDisplay from "../user/UserDisplay";
 
 interface ReviewActivityProps {
   activity: ReviewActivityType;
-  mutate: KeyedMutator<UserActivity[][]>;
+  mutate: SWRInfiniteKeyedMutator<UserActivity[][]>;
 }
 
 const ReviewActivity = ({ activity, mutate }: ReviewActivityProps) => {

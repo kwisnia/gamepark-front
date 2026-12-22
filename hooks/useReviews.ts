@@ -16,7 +16,9 @@ const useReviews = (gameSlug: string, pageSize: number = 20) => {
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<UserReview[]>(getKey);
+    useSWRInfinite<UserReview[]>(getKey, {
+      revalidateFirstPage: false,
+    });
 
   useEffect(() => {
     setSize(1);

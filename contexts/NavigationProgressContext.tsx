@@ -1,12 +1,14 @@
-import { Progress, useBoolean } from "@chakra-ui/react";
+import { useBoolean } from "@chakra-ui/react";
 import {
   createContext,
   ReactElement,
-  useContext,
-  useState,
-  useEffect,
-  useRef,
   ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
 import invariant from "tiny-invariant";
 import NavigationProgressBar from "../components/common/NavigationProgressBar";
@@ -15,26 +17,26 @@ type NavigationProgressContextProps = {
   children: ReactNode;
 };
 
-interface Progress {
-  value: number;
+interface NavigationProgressActions {
   start: () => void;
   done: () => void;
 }
 
-const NavigationProgressContext = createContext<Progress | undefined>(
-  undefined
-);
+const NavigationProgressContext = createContext<
+  NavigationProgressActions | undefined
+>(undefined);
 
 export const NavigationProgressProvider = ({
   children,
 }: NavigationProgressContextProps): ReactElement => {
   const step = useRef(5);
+  const doneTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [value, setValue] = useState(0);
   const [isOn, setOn] = useBoolean(false);
 
   useEffect(() => {
     if (isOn) {
-      let timeout: NodeJS.Timeout;
+      let timeout: ReturnType<typeof setTimeout>;
       if (value < 20) {
         step.current = 5;
       } else if (value < 40) {
@@ -49,7 +51,7 @@ export const NavigationProgressProvider = ({
 
       if (value <= 98) {
         timeout = setTimeout(() => {
-          setValue(value + step.current);
+          setValue((prev) => prev + step.current);
         }, 500);
       }
 
@@ -61,33 +63,45 @@ export const NavigationProgressProvider = ({
     }
   }, [value, isOn]);
 
-  const start = () => {
+  useEffect(() => {
+    return () => {
+      if (doneTimeoutRef.current) {
+        clearTimeout(doneTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const start = useCallback(() => {
+    if (doneTimeoutRef.current) {
+      clearTimeout(doneTimeoutRef.current);
+      doneTimeoutRef.current = null;
+    }
     setValue(0);
     setOn.on();
-  };
+  }, [setOn]);
 
-  const done = () => {
+  const done = useCallback(() => {
+    if (doneTimeoutRef.current) {
+      clearTimeout(doneTimeoutRef.current);
+    }
     setValue(100);
-    setTimeout(() => {
+    doneTimeoutRef.current = setTimeout(() => {
       setOn.off();
+      doneTimeoutRef.current = null;
     }, 200);
-  };
+  }, [setOn]);
+
+  const contextValue = useMemo(() => ({ start, done }), [start, done]);
 
   return (
-    <NavigationProgressContext.Provider
-      value={{
-        value,
-        start,
-        done,
-      }}
-    >
-      {isOn ? <NavigationProgressBar /> : null}
+    <NavigationProgressContext.Provider value={contextValue}>
+      {isOn ? <NavigationProgressBar value={value} /> : null}
       {children}
     </NavigationProgressContext.Provider>
   );
 };
 
-export const useNavigationProgress = (): Progress => {
+export const useNavigationProgress = (): NavigationProgressActions => {
   const context = useContext(NavigationProgressContext);
   invariant(
     context !== undefined,

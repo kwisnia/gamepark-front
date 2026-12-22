@@ -8,15 +8,12 @@ import {
   Box,
   Flex,
   IconButton,
-  pseudoSelectors,
   useBoolean,
   useDisclosure,
   useToast,
 } from "@chakra-ui/react";
 import { FormikHelpers } from "formik";
-import { forwardRef } from "react";
 import { BsFillReplyFill } from "react-icons/bs";
-import { KeyedMutator } from "swr";
 import {
   createDiscussionPost,
   deleteDiscussionPost,

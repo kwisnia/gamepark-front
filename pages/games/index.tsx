@@ -40,10 +40,10 @@ const GamesList: NextPage = () => {
     useSpinDelay(isLoadingInitialData) || isLoadingMore;
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
 
   const handleSearchChange = useDebouncedCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {

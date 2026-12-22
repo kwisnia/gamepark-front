@@ -13,7 +13,9 @@ const useFollowedActivities = (username?: string, pageSize: number = 25) => {
   );
 
   const { data, size, setSize, mutate, error } =
-    useSWRInfinite<UserActivity[]>(getKey);
+    useSWRInfinite<UserActivity[]>(getKey, {
+      revalidateFirstPage: false,
+    });
 
   const fetchNextPage = useCallback(() => {
     setSize((prev) => prev + 1);

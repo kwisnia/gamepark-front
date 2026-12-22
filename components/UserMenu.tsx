@@ -9,8 +9,7 @@ import {
   useMediaQuery,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { axiosClient } from "../constants";
-import useLoggedInUser from "../hooks/useLoggedInUser";
+import useLoggedInUser, { notifyAuthChange } from "../hooks/useLoggedInUser";
 
 const UserMenu = () => {
   const { user, mutate } = useLoggedInUser();
@@ -19,8 +18,8 @@ const UserMenu = () => {
 
   const logout = () => {
     localStorage.removeItem("gaming-token");
-    axiosClient.defaults.headers.common.Authorization = "";
-    mutate(undefined);
+    notifyAuthChange();
+    mutate(undefined, { revalidate: false });
   };
 
   return (

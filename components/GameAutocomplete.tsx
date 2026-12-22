@@ -8,34 +8,43 @@ import {
 } from "@choc-ui/chakra-autocomplete";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useMemo } from "react";
+import { useState } from "react";
+import useSWR from "swr";
 import { useDebouncedCallback } from "use-debounce";
-import useGames from "../hooks/useGames";
+import { GameListElement } from "../types/game";
 
 const GameAutocomplete = () => {
-  const { games, setSearch } = useGames(5);
+  const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
 
-  const gamesFlat = useMemo(() => games?.flat() ?? [], [games]);
+  const trimmed = searchQuery.trim().toLowerCase();
+  const { data: games } = useSWR<GameListElement[]>(
+    trimmed
+      ? `/games?page=1&pageSize=5&search=${encodeURIComponent(
+          trimmed
+        )}&sort=aggregated_rating.desc`
+      : null
+  );
 
   const handleSearchChange = useDebouncedCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setSearch(e.target.value);
+      setSearchQuery(e.target.value);
     },
-    500
+    400
   );
 
   return (
     <AutoComplete
       emptyState={
-        <Text align="center" fontWeight="bold">
-          No games found
-        </Text>
+        trimmed ? (
+          <Text align="center" fontWeight="bold">
+            No games found
+          </Text>
+        ) : null
       }
       onSelectOption={(option) => {
         router.push(`/games/${option.item.value}`);
       }}
-      className="z-10"
     >
       <InputGroup>
         <InputLeftElement pointerEvents="none">
@@ -46,8 +55,8 @@ const GameAutocomplete = () => {
           onChange={handleSearchChange}
         />
       </InputGroup>
-      <AutoCompleteList>
-        {gamesFlat.map((game) => (
+      <AutoCompleteList zIndex={10}>
+        {(games ?? []).map((game) => (
           <AutoCompleteItem
             value={game.slug}
             label={game.name}

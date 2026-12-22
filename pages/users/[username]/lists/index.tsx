@@ -7,15 +7,13 @@ import {
   IconButton,
   LinkBox,
   LinkOverlay,
-  List,
-  ListItem,
   SimpleGrid,
   Skeleton,
   Text,
   useToast,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 import ListCreateModal from "../../../../components/user/ListCreateModal";
 import useLoggedInUser from "../../../../hooks/useLoggedInUser";
@@ -53,8 +51,14 @@ const UserListPage = () => {
     });
   };
 
+  useEffect(() => {
+    if (error) {
+      router.replace("/404");
+    }
+  }, [error, router]);
+
   if (error) {
-    router.replace("/404");
+    return null;
   }
 
   const title = user ? `${user?.displayName}'s lists - GamePark` : "Loading...";
@@ -106,7 +110,7 @@ const UserListPage = () => {
                   justifyContent="space-between"
                   key={`list-skeleton-${i}`}
                 >
-                  <Skeleton height="20px" width={`${Math.random() * 50}%`} />
+                  <Skeleton height="20px" width={`${25 + (i % 3) * 15}%`} />
                 </Box>
               ))
             : data?.map((gameList) => (

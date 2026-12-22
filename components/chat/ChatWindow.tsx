@@ -15,7 +15,6 @@ import {
   Text,
 } from "@chakra-ui/react";
 import { useEffect, useMemo, useState } from "react";
-import { useSpinDelay } from "spin-delay";
 import useSWR from "swr";
 import useLoggedInUser from "../../hooks/useLoggedInUser";
 import type { BasicUserDetails } from "../../types/user";
@@ -24,21 +23,15 @@ import UserAutocomplete from "./UserAutocomplete";
 
 const ChatWindow = () => {
   const { user } = useLoggedInUser();
-  const {
-    data: users,
-    mutate,
-    error,
-  } = useSWR<BasicUserDetails[]>("/chat/history");
+  const { data: users } = useSWR<BasicUserDetails[]>(
+    user ? "/chat/history" : null
+  );
   const [selectedUser, setSelectedUser] = useState<BasicUserDetails | null>(
     users?.[0] ?? null
   );
 
   useEffect(() => {
-    mutate();
-  }, [user, mutate]);
-
-  useEffect(() => {
-    if (users && selectedUser === null) {
+    if (users && users.length > 0 && selectedUser === null) {
       setSelectedUser(users[0]);
     }
   }, [users, selectedUser]);
@@ -68,7 +61,7 @@ const ChatWindow = () => {
   return (
     <Flex height="100%" bg="gray.700" marginTop={10}>
       <Stack flex={2}>
-        <Popover>
+        <Popover isLazy>
           <PopoverTrigger>
             <Button width="full">New chat</Button>
           </PopoverTrigger>

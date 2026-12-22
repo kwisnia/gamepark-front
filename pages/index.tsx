@@ -15,6 +15,7 @@ import type { NextPage } from "next";
 import Head from "next/head";
 import Image from "next/image";
 import { useRouter } from "next/router";
+import { useEffect } from "react";
 import AppFeatures from "../components/landing/Features";
 import { LoginModalTypes, useLoginModal } from "../contexts/LoginModalContext";
 import useLoggedInUser from "../hooks/useLoggedInUser";
@@ -25,8 +26,14 @@ const Home: NextPage = () => {
   const { user, loggedOut } = useLoggedInUser();
   const router = useRouter();
 
+  useEffect(() => {
+    if (user && !loggedOut) {
+      router.replace("/dashboard");
+    }
+  }, [user, loggedOut, router]);
+
   if (user && !loggedOut) {
-    router.replace("/dashboard");
+    return null;
   }
 
   return (

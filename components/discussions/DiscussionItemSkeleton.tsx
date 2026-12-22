@@ -10,7 +10,7 @@ const DiscussionItemSkeleton = ({
   return (
     <Flex bg="gray.700" rounded="md" padding={5} height="full" width="full">
       <Stack flex={10} marginLeft={5} alignItems="flex-start" spacing={2}>
-        <Skeleton height="42px" width={`${Math.random() * 75}%`} />
+        <Skeleton height="42px" width="60%" />
         <Skeleton>created by</Skeleton>
         {withGameDetails ? null : (
           <Flex alignItems="center" gap={3}>

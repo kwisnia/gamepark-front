@@ -3,7 +3,6 @@ import { Form, Formik, FormikHelpers } from "formik";
 import { register } from "../../api/UserApi";
 import FormTextField from "../common/FormTextField";
 import * as yup from "yup";
-import zxcvbn from "zxcvbn";
 
 interface RegisterFormProps {
   mutate: () => void;
@@ -33,11 +32,16 @@ const registerSchema = yup.object().shape({
     .required("Password is required")
     .min(8, "Password must be at least 8 characters")
     .max(50, "Password must be at most 50 characters")
-    .test("passwordStrength", function (value) {
+    .test("passwordStrength", async function (value) {
       const { path, createError } = this;
+      const { default: zxcvbn } = await import("zxcvbn");
       const passwordStrength = zxcvbn(value ?? "");
       return passwordStrength.score < 3
-        ? createError({ path, message: passwordStrength.feedback.warning })
+        ? createError({
+            path,
+            message:
+              passwordStrength.feedback.warning || "Password is too weak",
+          })
         : true;
     }),
   confirmPassword: yup

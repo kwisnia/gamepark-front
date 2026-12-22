@@ -19,9 +19,11 @@ const DashboardPage: NextPage = () => {
   const { isInitialized, user } = useLoggedInUser();
   const router = useRouter();
 
-  if (!user && isInitialized) {
-    router.replace("/");
-  }
+  useEffect(() => {
+    if (!user && isInitialized) {
+      router.replace("/");
+    }
+  }, [user, isInitialized, router]);
   const {
     activities,
     mutate,
@@ -37,10 +39,14 @@ const DashboardPage: NextPage = () => {
     useSpinDelay(isLoadingInitialData) || isLoadingMore;
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
+
+  if (!user && isInitialized) {
+    return null;
+  }
 
   return (
     <Container maxW="container.xl">
@@ -54,13 +60,29 @@ const DashboardPage: NextPage = () => {
           {activities.map((activity) => {
             switch (activity.type) {
               case ActivityType.NewReview:
-                return <ReviewActivity activity={activity} mutate={mutate} />;
+                return (
+                  <ReviewActivity
+                    key={`review-${activity.data.review.id}`}
+                    activity={activity}
+                    mutate={mutate}
+                  />
+                );
               case ActivityType.NewDiscussion:
                 return (
-                  <DiscussionActivity activity={activity} mutate={mutate} />
+                  <DiscussionActivity
+                    key={`discussion-${activity.data.discussion.id}`}
+                    activity={activity}
+                    mutate={mutate}
+                  />
                 );
               case ActivityType.NewPost:
-                return <PostActivity activity={activity} mutate={mutate} />;
+                return (
+                  <PostActivity
+                    key={`post-${activity.data.post.id}`}
+                    activity={activity}
+                    mutate={mutate}
+                  />
+                );
               default:
                 return null;
             }

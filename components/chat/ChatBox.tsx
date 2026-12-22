@@ -10,14 +10,15 @@ import {
 } from "@chakra-ui/react";
 import { useCallback, useEffect } from "react";
 import { useInView } from "react-intersection-observer";
+import { useSpinDelay } from "spin-delay";
 import { useWebSocket } from "../../contexts/WebSocketContext";
 import useChatHistory from "../../hooks/useChatHistory";
 import useLoggedInUser from "../../hooks/useLoggedInUser";
+import type { ChatMessage } from "../../types/chat";
 import type { BasicUserDetails } from "../../types/user";
 import { uploadImage } from "../../utils/ImageUtils";
-import Message from "./Message";
 import Notification from "../common/Notification";
-import { useSpinDelay } from "spin-delay";
+import Message from "./Message";
 
 interface ChatBoxProps {
   user: BasicUserDetails;
@@ -25,9 +26,15 @@ interface ChatBoxProps {
 
 const ChatBox = ({ user }: ChatBoxProps) => {
   const { socket, soundEnabled } = useWebSocket();
-  const { messages, mutate, fetchNextPage, isLoading } = useChatHistory(
-    user.username
-  );
+  const {
+    messages,
+    mutate,
+    fetchNextPage,
+    isLoading,
+    isLoadingInitialData,
+    isLoadingMore,
+    isReachingEnd,
+  } = useChatHistory(user.username);
   const { ref, inView } = useInView();
   const { user: loggedInUser } = useLoggedInUser();
   const toast = useToast();
@@ -55,33 +62,81 @@ const ChatBox = ({ user }: ChatBoxProps) => {
       </Stack>
     );
 
+  const appendMessageToCache = useCallback(
+    (msg: ChatMessage) => {
+      mutate(
+        (pages) => {
+          if (!pages || pages.length === 0) {
+            return [[msg]];
+          }
+          if (pages.some((page) => page.some((m) => m.id === msg.id))) {
+            return pages;
+          }
+          return [[msg, ...pages[0]], ...pages.slice(1)];
+        },
+        { revalidate: false }
+      );
+    },
+    [mutate]
+  );
+
   const socketMessageHandler = useCallback(
-    (event: MessageEvent) => {
-      const data = JSON.parse(event.data);
-      if (
-        data.messageType === "chatMessage" ||
-        data.messageType === "successfulMessageSend"
-      ) {
-        if (data.messageType === "chatMessage" && data.sender.id !== user.id) {
-          toast({
-            render: () => (
-              <Notification
-                title={`New message from ${data.sender.displayName}`}
-                message={data.content}
-                image={data.sender.avatar}
-              />
-            ),
-          });
-          if (soundEnabled) {
-            const audio = new Audio("/message-ding.mp3");
-            audio.volume = 0.5;
-            audio.play();
+    (event: MessageEvent<string>) => {
+      const chunks = String(event.data)
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      for (const chunk of chunks) {
+        let data: {
+          messageType?: string;
+          sender?: BasicUserDetails;
+          content?: string;
+          message?: ChatMessage;
+        };
+        try {
+          data = JSON.parse(chunk);
+        } catch {
+          continue;
+        }
+
+        if (data.messageType === "chatMessage") {
+          if (data.sender?.id === user.id) {
+            if (data.message) {
+              appendMessageToCache(data.message);
+            } else {
+              mutate();
+            }
+          } else if (data.sender) {
+            const sender = data.sender;
+            const content = data.content ?? "";
+            toast({
+              render: () => (
+                <Notification
+                  title={`New message from ${sender.displayName}`}
+                  message={content}
+                  image={sender.avatar ?? ""}
+                />
+              ),
+            });
+            if (soundEnabled) {
+              const audio = new Audio("/message-ding.mp3");
+              audio.volume = 0.5;
+              audio.play().catch(() => {});
+            }
+          }
+        } else if (data.messageType === "successfulMessageSend") {
+          if (
+            data.message &&
+            (data.message.receiverID === user.id ||
+              data.message.senderID === user.id)
+          ) {
+            appendMessageToCache(data.message);
           }
         }
-        mutate();
       }
     },
-    [mutate, toast, user.id, soundEnabled]
+    [appendMessageToCache, mutate, toast, user.id, soundEnabled]
   );
 
   useEffect(() => {
@@ -92,10 +147,10 @@ const ChatBox = ({ user }: ChatBoxProps) => {
   }, [socket, socketMessageHandler]);
 
   useEffect(() => {
-    if (inView) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
 
   const onPaste = async (event: React.ClipboardEvent<HTMLInputElement>) => {
     const items = event.clipboardData?.items;
@@ -141,7 +196,6 @@ const ChatBox = ({ user }: ChatBoxProps) => {
         })
       );
       e.currentTarget.value = "";
-      mutate();
     }
   };
 
@@ -159,8 +213,8 @@ const ChatBox = ({ user }: ChatBoxProps) => {
             {[...Array(15)].map((_, i) => (
               <Skeleton
                 key={`message-skeleton-${i}`}
-                alignSelf={Math.random() >= 0.5 ? "flex-start" : "flex-end"}
-                width={Math.random() * 100 + 200}
+                alignSelf={i % 2 === 0 ? "flex-start" : "flex-end"}
+                width={200 + ((i * 37) % 100)}
                 height={14}
               />
             ))}

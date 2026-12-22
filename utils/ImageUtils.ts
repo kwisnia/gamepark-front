@@ -11,18 +11,27 @@ export const getCoverUrl = (
   }/${cover}.jpg`;
 };
 
+const deterministicIndex = (key: string, length: number) => {
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  return hash % length;
+};
+
 export const getRandomImage = (game: GameDetails) => {
+  const key = game?.slug ?? game?.name ?? "";
   if (game?.screenshots?.length) {
-    const randomIndex = Math.floor(Math.random() * game.screenshots.length);
+    const index = deterministicIndex(key, game.screenshots.length);
     return getCoverUrl(
-      game.screenshots[randomIndex].imageId,
+      game.screenshots[index].imageId,
       IGDBImageSize.FullHD,
       false
     );
   } else if (game?.artworks?.length) {
-    const randomIndex = Math.floor(Math.random() * game.artworks.length);
+    const index = deterministicIndex(key, game.artworks.length);
     return getCoverUrl(
-      game.artworks[randomIndex].imageId,
+      game.artworks[index].imageId,
       IGDBImageSize.FullHD,
       false
     );

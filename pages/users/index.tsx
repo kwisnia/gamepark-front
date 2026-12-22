@@ -36,10 +36,10 @@ const UserSearchPage: NextPage = () => {
     useSpinDelay(isLoadingInitialData) || isLoadingMore;
 
   useEffect(() => {
-    if (inView && !isReachingEnd) {
+    if (inView && !isLoadingInitialData && !isLoadingMore && !isReachingEnd) {
       fetchNextPage();
     }
-  }, [inView, fetchNextPage, isReachingEnd]);
+  }, [inView, fetchNextPage, isLoadingInitialData, isLoadingMore, isReachingEnd]);
 
   const handleSearchChange = useDebouncedCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -99,7 +99,7 @@ const UserSearchPage: NextPage = () => {
         </SimpleGrid>
       ) : null}
       {isEmpty && !isLoadingInitialData ? (
-        <EmptyState message="This user is not following anyone" />
+        <EmptyState message="No users found" />
       ) : null}
       <Box h={1} ref={ref} />
     </Container>

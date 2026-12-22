@@ -1,6 +1,6 @@
 import { Flex, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
-import type { KeyedMutator } from "swr";
+import type { SWRInfiniteKeyedMutator } from "swr/infinite";
 import type {
   PostActivity as PostActivityType,
   UserActivity,
@@ -11,7 +11,7 @@ import UserDisplay from "../user/UserDisplay";
 
 interface PostActivityProps {
   activity: PostActivityType;
-  mutate: KeyedMutator<UserActivity[][]>;
+  mutate: SWRInfiniteKeyedMutator<UserActivity[][]>;
 }
 
 const PostActivity = ({ activity, mutate }: PostActivityProps) => {

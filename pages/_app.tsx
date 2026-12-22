@@ -12,7 +12,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   return (
     <SWRConfig
       value={{
-        refreshInterval: 10000,
+        revalidateOnFocus: false,
         fetcher: (url) => {
           return axiosClient.get(url).then((res) => res.data);
         },

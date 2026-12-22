@@ -39,13 +39,13 @@ const UserReviewSkeleton = ({ withGameDetails }: UserReviewSkeletonProps) => {
             )}
             <Skeleton width={140} height={7} />
           </Flex>
-          <Skeleton height="20px" mt={3} width={`${Math.random() * 100}%`} />
+          <Skeleton height="20px" mt={3} width="65%" />
         </Box>
         <Divider />
         <Stack gap={3}>
-          <Skeleton height="30px" mt={3} width={`${Math.random() * 100}%`} />{" "}
-          <Skeleton height="20px" mt={3} width={`${Math.random() * 100}%`} />{" "}
-          <Skeleton height="20px" mt={3} width={`${Math.random() * 100}%`} />{" "}
+          <Skeleton height="30px" mt={3} width="75%" />{" "}
+          <Skeleton height="20px" mt={3} width="90%" />{" "}
+          <Skeleton height="20px" mt={3} width="60%" />{" "}
         </Stack>
       </Stack>
     </Box>
